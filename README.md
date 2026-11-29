@@ -1,8 +1,9 @@
-# WITH US FINAL
-Vercel에 배포하는 HTML + Node 서버 API 초기 구현입니다.
-1. 비공개 Google 스프레드시트를 생성하고 Users, Records 탭을 만듭니다. Users 첫 행: id,name,salt,hash,attempts,lockedUntil,createdAt. Records 첫 행: userId,data,updatedAt.
-2. Google Cloud에서 Sheets API를 활성화하고 서비스 계정을 생성합니다. 해당 계정 이메일에 시트 편집 권한을 부여합니다. 시트를 공개하지 마세요.
-3. GitHub 저장소에 프로젝트 파일을 올리고 Vercel에서 Import 합니다. Framework Preset은 Other, Install Command는 npm install, 출력 디렉터리는 기본값으로 설정합니다.
-4. Vercel 환경 변수: GOOGLE_CREDENTIALS (서비스 계정 JSON 전체), SHEET_ID (시트 URL의 ID), SESSION_SECRET (충분히 긴 무작위 비밀값), OPENAI_API_KEY (AI/음성 사용 시), AI_MODEL (선택). 재배포합니다.
-5. 회원가입 후 저장, 새로고침, 다른 계정 분리를 테스트하세요.
-주의: 4자리 PIN은 개인 테스트용입니다. 공개 서비스에는 강한 인증, 서버 전체 요청 제한, 동시성 제어가 필요합니다. 현재 기록은 사용자별 JSON 한 셀에 저장되어 45,000자 제한이 있으며 장기 사용 전 문항별 행 구조로 변경해야 합니다. 음성 파일은 2.5MB 제한입니다. AI 호출 비용이 발생할 수 있습니다. 외부 API 및 실제 배포는 검증하지 않았습니다. 분석 결과는 텍스트 형태이며 그래프, 자동 단어 추출, 버전 비교, 녹음 일시정지, 복습 색상, 자동 저장 타이머는 미구현입니다.
+# WITH US FINAL V2
+1. 기존 6개 시트와 헤더 유지. 공유 제한됨.
+2. Apps Script에서 Server.gs 추가, 기존 setupSheets 유지. 프로젝트 설정 > 스크립트 속성에 SHEET_ID(시트 URL의 /d/와 /edit 사이), GAS_SECRET(32자 이상 무작위 비밀값) 추가.
+3. 배포 > 새 배포 > 웹 앱 > 실행 사용자 나 > 액세스 모든 사용자(익명 포함). 권한 승인 후 /exec URL 복사. 조직 정책상 불가능하면 관리자 확인. 코드 수정 후 새 버전 배포.
+4. GitHub 새 저장소에 index.html, package.json, api/app.js 업로드. Server.gs는 Apps Script에만 넣어도 됨. 비밀값 업로드 금지.
+5. Vercel에서 저장소 Import, Framework Other, Root 프로젝트 루트, 기본 빌드 설정. 환경 변수 GAS_URL(웹 앱 exec URL), GAS_SECRET(스크립트 속성과 동일) 설정 후 Deploy.
+6. 테스트용 이름으로 가입, 로그인, 답안 저장, 새로고침, 다른 계정 분리 확인. 실제 개인정보 입력 전 검증.
+## 제한
+유료 API 없음. 실시간 브라우저 음성 인식은 외부 서비스 이용 가능, 파일 자동 변환 없음. 규칙 분석은 표현/태그 감지이며 실제 논리 평가 아님. ChatGPT 프롬프트 복사 및 결과 수동 저장. 단어장 수동 추가. 전체 기록 스냅샷 저장이므로 동시 기기 편집은 피할 것. 4자리 PIN은 낮은 보안성으로 개인 테스트용; 공개 운영 전 강한 인증 필요. 기존 계정 해시와 호환되지 않음. GAS 할당량 및 실행시간 제한 적용. 실제 배포 미검증.
